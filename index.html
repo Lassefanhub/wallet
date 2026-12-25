@@ -1,0 +1,2794 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta id="appleStatusBarMeta" name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta id="themeColorMeta" name="theme-color" content="#FFFFFF" />
+  <meta name="apple-mobile-web-app-title" content="e-Wallet" />
+  <title>e-Wallet – Digital ID &amp; Dokumentationsbevaring</title>
+  <style>
+    /* ================================================= */
+    /* DESIGN TOKENS & TEMA (LYS STANDARD / MØRK TILVALG) */
+    /* ================================================= */
+    :root {
+      --bg-screen: #FFFFFF;
+      --bg-home: #FFFFFF;
+      --bg-settings: #F2F2F7;
+      --bg-card: #FFFFFF;
+      --bg-card-elevated: #E5E5EA;
+      --bg-home-menu: #F7F7F9;
+      --bg-tabbar: #FFFFFF;
+      --bg-tab-active: #E5E5EA;
+      --bg-delete-btn: #E5E5EA;
+      --text-delete-btn: #1C1C1E;
+      --divider: #E5E5EA;
+      --text-primary: #1C1C1E;
+      --text-secondary: #8E8E93;
+      --text-version: #8E8E93;
+      --accent-red: #C8102E;
+      --switch-off: #E5E5EA;
+      --switch-on: #34C759;
+      --tab-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+      --dot-inactive: #C7C7CC;
+      --dot-active: #8E8E93;
+      --tab-inactive-text: #1C1C1E;
+    }
+
+    .app-shell.theme-dark {
+      --bg-screen: #000000;
+      --bg-home: #000000;
+      --bg-settings: #000000;
+      --bg-card: #1C1C1E;
+      --bg-card-elevated: #2C2C2E;
+      --bg-home-menu: #1C1C1E;
+      --bg-tabbar: #1C1C1E;
+      --bg-tab-active: #2C2C2E;
+      --bg-delete-btn: #FFFFFF;
+      --text-delete-btn: #161618;
+      --divider: #2C2C2E;
+      --text-primary: #FFFFFF;
+      --text-secondary: #8E8E93;
+      --text-version: #636366;
+      --accent-red: #D93848;
+      --switch-off: #39393D;
+      --switch-on: #34C759;
+      --tab-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
+      --dot-inactive: #3A3A3C;
+      --dot-active: #8E8E93;
+      --tab-inactive-text: #FFFFFF;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, select, textarea {
+      user-select: text;
+      font-family: inherit;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #FFFFFF;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    body.theme-dark-body {
+      background-color: #000000;
+    }
+
+    .app-shell {
+      width: 100%;
+      height: 100%;
+      max-width: 414px;
+      background-color: var(--bg-home);
+      color: var(--text-primary);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    @media (min-width: 480px) {
+      html, body {
+        background-color: #09090B;
+      }
+      .app-shell {
+        height: 856px;
+        max-height: 94vh;
+        border-radius: 48px;
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85), 0 0 0 10px #1C1C1E, 0 0 0 11px #38383A;
+      }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* ================================================= */
+    /* SKÆRM-BEHOLDERE (100% FLAT TOP, INGEN OVERLAY)    */
+    /* ================================================= */
+    .screen-view {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      background-color: var(--bg-home);
+      background-image: none;
+      box-shadow: none;
+      padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
+      padding-bottom: 112px;
+    }
+
+    #viewHome,
+    #viewDetails,
+    #viewShareSelect {
+      background-color: var(--bg-home);
+    }
+
+    #viewSettings {
+      background-color: var(--bg-settings);
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 10px 18px 4px;
+      min-height: 50px;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .top-pill-group {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--bg-home-menu);
+      border-radius: 999px;
+      padding: 4px 6px;
+      gap: 4px;
+      box-shadow: none;
+    }
+
+    .icon-pill-btn {
+      width: 36px;
+      height: 36px;
+      border: none;
+      background: transparent;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-red);
+      cursor: pointer;
+      transition: transform 0.14s ease, background-color 0.14s ease;
+    }
+    .icon-pill-btn:active {
+      transform: scale(0.92);
+      background-color: var(--bg-card-elevated);
+    }
+
+    .logout-pill-btn {
+      border: none;
+      background-color: var(--bg-card);
+      color: var(--accent-red);
+      font-size: 15px;
+      font-weight: 500;
+      padding: 10px 20px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.14s ease, background-color 0.14s ease;
+    }
+    .logout-pill-btn:active {
+      transform: scale(0.95);
+      background-color: var(--bg-card-elevated);
+    }
+
+    .sub-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px 16px;
+      min-height: 54px;
+      position: relative;
+      background: transparent;
+    }
+
+    .back-circle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: none;
+      background-color: var(--bg-home-menu);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 2;
+      transition: transform 0.14s ease, background-color 0.14s ease;
+    }
+    .back-circle-btn:active {
+      transform: scale(0.92);
+      background-color: var(--bg-card-elevated);
+    }
+
+    .sub-top-title {
+      position: absolute;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      margin: 0;
+      pointer-events: none;
+    }
+
+    .page-title {
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin: 2px 18px 20px;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+
+    /* ================================================= */
+    /* KORT-KARRUSEL & ID-KORT DESIGN (HELT REN BAGGRUND)*/
+    /* ================================================= */
+    .carousel-wrapper {
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+      background: transparent;
+      padding: 0;
+      box-shadow: none;
+    }
+
+    .carousel-track {
+      display: flex;
+      width: 100%;
+      background: transparent;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+      touch-action: pan-y;
+    }
+
+    .carousel-track.is-dragging {
+      transition: none !important;
+    }
+
+    .carousel-slide {
+      width: 100%;
+      flex-shrink: 0;
+      background: transparent;
+      padding: 0 18px;
+    }
+
+    .id-card-aspect {
+      width: 100%;
+      aspect-ratio: 1.586 / 1;
+      background: transparent;
+      box-shadow: none;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+    .id-card-aspect:active {
+      transform: scale(0.988);
+    }
+
+    .card-red {
+      background: linear-gradient(125deg, #52121B 0%, #7D1724 55%, #A61C2E 100%);
+    }
+    .card-teal {
+      background: linear-gradient(125deg, #102C34 0%, #1B424D 55%, #295966 100%);
+    }
+
+    .id-card-surface {
+      width: 100%;
+      height: 100%;
+      border-radius: 20px;
+      position: relative;
+      overflow: hidden;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #FFFFFF;
+      box-shadow: none;
+    }
+
+    /* Langsom, blød diagonal shine (1.85s ease-in-out) */
+    @keyframes holoSweep {
+      0% { transform: translateX(-155%) rotate(22deg); opacity: 0; }
+      22% { opacity: 0.42; }
+      78% { opacity: 0.42; }
+      100% { transform: translateX(260%) rotate(22deg); opacity: 0; }
+    }
+
+    .holo-shimmer {
+      position: absolute;
+      top: -45%;
+      left: -35%;
+      width: 60%;
+      height: 195%;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.14) 35%,
+        rgba(255, 255, 255, 0.44) 50%,
+        rgba(255, 255, 255, 0.14) 65%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      pointer-events: none;
+      opacity: 0;
+      transform: translateX(-155%) rotate(22deg);
+      will-change: transform, opacity;
+      z-index: 3;
+    }
+
+    .holo-boost {
+      animation: holoSweep 1.85s ease-in-out 1 forwards !important;
+    }
+
+    .card-header-row {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .eboks-brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .eboks-e-box {
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .eboks-e-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .eboks-wordmark {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: #FFFFFF;
+      line-height: 1;
+    }
+
+    .card-badge-text {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.94);
+    }
+
+    .card-body-row {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: stretch;
+      gap: 16px;
+      margin-top: 12px;
+      flex: 1;
+    }
+
+    .portrait-slot {
+      width: 84px;
+      height: 112px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.06);
+      flex-shrink: 0;
+      align-self: flex-end;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .portrait-slot.has-photo {
+      background: #FFFFFF;
+      padding: 1.5px;
+      border: none;
+    }
+
+    .portrait-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      border-radius: 10.5px;
+      display: block;
+    }
+
+    .card-details-std {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding-bottom: 4px;
+    }
+
+    .card-field-label {
+      font-size: 13px;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.78);
+      margin-bottom: 3px;
+    }
+
+    .card-field-value {
+      font-size: 17px;
+      font-weight: 500;
+      color: #FFFFFF;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+    }
+
+    .card-details-age {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-age-number {
+      font-size: 54px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: rgba(255, 255, 255, 0.96);
+      line-height: 1;
+    }
+
+    .pagination-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin: 18px 0 22px;
+    }
+
+    .dot-btn {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      border: none;
+      padding: 0;
+      background-color: var(--dot-inactive);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dot-btn.active {
+      background-color: var(--dot-active);
+      transform: scale(1.15);
+    }
+
+    /* ================================================= */
+    /* GRUPPEREDE BOKSE                                  */
+    /* ================================================= */
+    .grouped-card {
+      margin: 0 18px;
+      background-color: var(--bg-card);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: none;
+    }
+
+    #viewHome .grouped-card {
+      background-color: var(--bg-home-menu);
+    }
+
+    .menu-row {
+      width: 100%;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 18px;
+      text-align: left;
+      font-size: 17px;
+      font-weight: 400;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background-color 0.14s ease;
+    }
+    .menu-row:active {
+      background-color: var(--bg-card-elevated);
+    }
+
+    .menu-row-icon {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-red);
+      flex-shrink: 0;
+    }
+
+    .menu-divider {
+      height: 1px;
+      background-color: var(--divider);
+      margin-left: 58px;
+    }
+
+    .menu-divider-full {
+      height: 1px;
+      background-color: var(--divider);
+      margin-left: 18px;
+    }
+
+    /* ================================================= */
+    /* DETALJER & VÆLG HVAD DU VIL DELE                  */
+    /* ================================================= */
+    .details-main-card {
+      margin: 4px 18px 16px;
+      background-color: var(--bg-home-menu);
+      border-radius: 18px;
+      padding: 20px 18px 24px;
+      display: flex;
+      flex-direction: column;
+      min-height: 365px;
+    }
+
+    .app-shell.theme-dark .details-main-card {
+      background-color: var(--bg-card);
+    }
+
+    .details-card-header {
+      text-align: center;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .details-person-name {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      margin: 0 0 4px;
+    }
+
+    .details-card-subtitle {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    .details-qr-area {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 0;
+    }
+
+    .live-qr-wrapper {
+      width: 224px;
+      height: 224px;
+      padding: 12px;
+      background-color: #FFFFFF;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    #liveDetailsQrCanvas {
+      width: 200px;
+      height: 200px;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .single-action-card {
+      margin: 0 18px 14px;
+      background-color: var(--bg-home-menu);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .app-shell.theme-dark .single-action-card {
+      background-color: var(--bg-card);
+    }
+
+    .single-action-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px;
+      font-size: 17px;
+      font-weight: 400;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background-color 0.14s ease;
+    }
+    .single-action-btn:active {
+      background-color: var(--bg-card-elevated);
+    }
+
+    .single-action-btn.danger {
+      color: var(--accent-red);
+    }
+
+    /* iOS Switches */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 18px;
+      font-size: 17px;
+      font-weight: 400;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .ios-switch {
+      position: relative;
+      width: 51px;
+      height: 31px;
+      flex-shrink: 0;
+    }
+
+    .ios-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .ios-switch-slider {
+      position: absolute;
+      inset: 0;
+      background-color: var(--switch-off);
+      border-radius: 999px;
+      transition: background-color 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .ios-switch-slider::before {
+      content: "";
+      position: absolute;
+      width: 27px;
+      height: 27px;
+      left: 2px;
+      top: 2px;
+      background-color: #FFFFFF;
+      border-radius: 50%;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ios-switch input:checked + .ios-switch-slider {
+      background-color: var(--switch-on);
+    }
+
+    .ios-switch input:checked + .ios-switch-slider::before {
+      transform: translateX(20px);
+    }
+
+    /* ================================================= */
+    /* INDSTILLINGER: SLET E-WALLET & VERSION            */
+    /* ================================================= */
+    .delete-wallet-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 34px;
+      gap: 34px;
+    }
+
+    .delete-wallet-btn {
+      border: none;
+      background-color: var(--bg-delete-btn);
+      color: var(--text-delete-btn);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 12px 32px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.14s ease, background-color 0.14s ease;
+    }
+    .delete-wallet-btn:active {
+      transform: scale(0.96);
+      opacity: 0.85;
+    }
+
+    .version-label {
+      font-size: 13px;
+      color: var(--text-version);
+      font-weight: 400;
+    }
+
+    /* ================================================= */
+    /* BUNDNAVIGATION (FLOATING PILL TABBAR)             */
+    /* ================================================= */
+    .bottom-nav-container {
+      position: absolute;
+      bottom: max(18px, env(safe-area-inset-bottom, 18px));
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    .bottom-nav-pill {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      background-color: var(--bg-tabbar);
+      border: 1px solid rgba(120, 120, 128, 0.14);
+      padding: 4px;
+      border-radius: 999px;
+      box-shadow: var(--tab-shadow);
+      gap: 2px;
+    }
+
+    .nav-tab-btn {
+      border: none;
+      background: transparent;
+      border-radius: 999px;
+      padding: 7px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--tab-inactive-text);
+      cursor: pointer;
+      min-width: 96px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-tab-btn.active {
+      background-color: var(--bg-tab-active);
+      color: var(--accent-red);
+    }
+
+    .nav-tab-label {
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .nav-tab-btn.active .nav-tab-label {
+      font-weight: 600;
+    }
+
+    /* ================================================= */
+    /* VANDRET VISNING (FULLSCREEN LANDSCAPE CAROUSEL)   */
+    /* ================================================= */
+    .landscape-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: #000000;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .landscape-rotator {
+      width: 100vh;
+      height: 100vw;
+      transform: rotate(90deg);
+      transform-origin: center center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    @media (orientation: landscape) and (min-width: 500px) {
+      .landscape-rotator {
+        width: 100%;
+        height: 100%;
+        transform: none;
+      }
+    }
+
+    .landscape-close-btn {
+      position: absolute;
+      top: 18px;
+      right: 22px;
+      z-index: 20;
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: none;
+      background-color: #1C1C1E;
+      color: var(--accent-red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .landscape-close-btn:active {
+      transform: scale(0.92);
+    }
+
+    .landscape-viewport {
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .landscape-track-window {
+      width: 78%;
+      max-width: 540px;
+      overflow: visible;
+    }
+
+    .landscape-slide {
+      width: 100%;
+      flex-shrink: 0;
+      padding: 0 12px;
+    }
+
+    .landscape-card-aspect {
+      width: 100%;
+      aspect-ratio: 1.586 / 1;
+      cursor: pointer;
+    }
+
+    .landscape-card-surface {
+      padding: 22px 26px;
+      border-radius: 22px;
+    }
+
+    .landscape-card-surface .eboks-e-box {
+      width: 30px;
+      height: 30px;
+    }
+    .landscape-card-surface .eboks-wordmark {
+      font-size: 25px;
+    }
+    .landscape-card-surface .card-badge-text {
+      font-size: 14px;
+    }
+    .landscape-card-surface .portrait-slot {
+      width: 30%;
+      max-width: 138px;
+      height: auto;
+      aspect-ratio: 3 / 4;
+      border-radius: 14px;
+    }
+    .landscape-card-surface .card-field-label {
+      font-size: 14px;
+    }
+    .landscape-card-surface .card-field-value {
+      font-size: 22px;
+    }
+    .landscape-card-surface .card-age-number {
+      font-size: 76px;
+    }
+
+    .landscape-dots {
+      position: absolute;
+      bottom: 20px;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      z-index: 20;
+    }
+
+    .landscape-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      border: none;
+      padding: 0;
+      background-color: rgba(255, 255, 255, 0.28);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .landscape-dot.active {
+      background-color: rgba(255, 255, 255, 0.92);
+      transform: scale(1.15);
+    }
+
+    /* ================================================= */
+    /* BOTTOM SHEETS & MODALER                           */
+    /* ================================================= */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.55);
+    }
+
+    .sheet-box {
+      position: relative;
+      z-index: 2;
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      border-radius: 26px 26px 0 0;
+      padding: 12px 20px 32px;
+      max-height: 88%;
+      overflow-y: auto;
+      border-top: 1px solid var(--divider);
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background-color: var(--dot-inactive);
+      margin: 0 auto 14px;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .sheet-title {
+      font-size: 19px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text-primary);
+    }
+
+    .close-circle-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: none;
+      background-color: var(--bg-card-elevated);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--divider);
+      background-color: var(--bg-home-menu);
+      font-size: 15px;
+      font-weight: 400;
+      color: var(--text-primary);
+      outline: none;
+    }
+    .form-input:focus {
+      border-color: var(--accent-red);
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 999px;
+      background-color: var(--accent-red);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+    .primary-btn:active {
+      transform: scale(0.97);
+    }
+
+    .secondary-btn {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 12px;
+      background-color: var(--bg-home-menu);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* Låseskærm (Log af) */
+    .lock-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 80;
+      background-color: var(--bg-home);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 64px 28px 46px;
+    }
+
+    .pin-dots-row {
+      display: flex;
+      gap: 14px;
+      margin: 22px 0 8px;
+    }
+    .pin-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 999px;
+      border: 1.5px solid var(--accent-red);
+      background: transparent;
+      transition: all 0.15s ease;
+    }
+    .pin-dot.filled {
+      background-color: var(--accent-red);
+      transform: scale(1.1);
+    }
+
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 72px);
+      gap: 14px;
+      justify-content: center;
+    }
+    .keypad-btn {
+      width: 72px;
+      height: 72px;
+      border-radius: 999px;
+      border: none;
+      background-color: var(--bg-home-menu);
+      font-size: 25px;
+      font-weight: 400;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .keypad-btn:active {
+      background-color: var(--bg-card-elevated);
+    }
+
+    /* Toast */
+    .toast-banner {
+      position: absolute;
+      top: calc(env(safe-area-inset-top, 12px) + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: var(--tab-shadow);
+      border: 1px solid var(--divider);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 9px 18px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.24s ease;
+      z-index: 95;
+      white-space: nowrap;
+    }
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell" id="appShell">
+
+    <!-- ========================================== -->
+    <!-- SKÆRM 1: HJEM                              -->
+    <!-- ========================================== -->
+    <main id="viewHome" class="screen-view no-scrollbar">
+      <div class="top-bar">
+        <div class="top-pill-group">
+          <button class="icon-pill-btn" onclick="openQrScannerModal()" aria-label="Tilføj eller scan">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <circle cx="12" cy="12" r="9.5"/>
+              <line x1="12" y1="8" x2="12" y2="16"/>
+              <line x1="8" y1="12" x2="16" y2="12"/>
+            </svg>
+          </button>
+          <button class="icon-pill-btn" onclick="openDetailsScreen()" aria-label="Del dine oplysninger">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 8V6a2 2 0 0 1 2-2h2"/>
+              <path d="M4 16v2a2 2 0 0 0 2 2h2"/>
+              <path d="M16 4h2a2 2 0 0 1 2 2v2"/>
+              <path d="M16 20h2a2 2 0 0 0 2-2v-2"/>
+              <rect x="8" y="8" width="3" height="3" rx="0.5"/>
+              <rect x="13" y="8" width="3" height="3" rx="0.5"/>
+              <rect x="8" y="13" width="3" height="3" rx="0.5"/>
+              <path d="M13 13h3v3h-3z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <h1 class="page-title" data-i18n="homeTitle">Hjem</h1>
+
+      <!-- Kort-karrusel (helt uden grå ramme eller skygge) -->
+      <div class="carousel-wrapper" id="carouselContainer">
+        <div class="carousel-track" id="carouselTrack"></div>
+      </div>
+
+      <!-- Pagineringsprikker -->
+      <div class="pagination-dots" id="paginationDots"></div>
+
+      <!-- Skjult filinput til valg af pasfoto -->
+      <input type="file" id="directPassportInput" accept="image/*" class="hidden" onchange="handleDirectPhotoUpload(event)" />
+
+      <!-- Handlingsliste under prikkerne -->
+      <div class="grouped-card">
+        <div id="passportPhotoActionGroup" class="hidden">
+          <button class="menu-row" onclick="triggerPassportPhotoPicker()">
+            <span class="menu-row-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9.5" cy="7.5" r="3.5"/>
+                <path d="M3.5 19c0-3.2 2.7-5.5 6-5.5 1.4 0 2.7.4 3.7 1.1"/>
+                <circle cx="17.5" cy="17.5" r="3.5" fill="currentColor" stroke="none"/>
+                <line x1="17.5" y1="15.8" x2="17.5" y2="19.2" stroke="#FFFFFF" stroke-width="1.7"/>
+                <line x1="15.8" y1="17.5" x2="19.2" y2="17.5" stroke="#FFFFFF" stroke-width="1.7"/>
+              </svg>
+            </span>
+            <span data-i18n="addPassportPhoto">Tilføj pasfoto</span>
+          </button>
+          <div class="menu-divider"></div>
+        </div>
+
+        <button class="menu-row" onclick="openLandscapeView()">
+          <span class="menu-row-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="7" width="16" height="10" rx="2"/>
+              <path d="M17 3l2.5 2.5L17 8"/>
+              <path d="M7 21l-2.5-2.5L7 16"/>
+            </svg>
+          </span>
+          <span data-i18n="landscapeView">Vandret visning</span>
+        </button>
+        <div class="menu-divider"></div>
+
+        <button class="menu-row" onclick="openDetailsScreen()">
+          <span class="menu-row-icon">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 8V6a2 2 0 0 1 2-2h2"/>
+              <path d="M4 16v2a2 2 0 0 0 2 2h2"/>
+              <path d="M16 4h2a2 2 0 0 1 2 2v2"/>
+              <path d="M16 20h2a2 2 0 0 0 2-2v-2"/>
+              <rect x="8" y="8" width="3" height="3" rx="0.5"/>
+              <rect x="13" y="8" width="3" height="3" rx="0.5"/>
+              <rect x="8" y="13" width="3" height="3" rx="0.5"/>
+              <path d="M13 13h3v3h-3z"/>
+            </svg>
+          </span>
+          <span data-i18n="shareInfo">Del dine oplysninger</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- SKÆRM 2: DETALJER (DEL DINE OPLYSNINGER)   -->
+    <!-- ========================================== -->
+    <section id="viewDetails" class="screen-view no-scrollbar hidden">
+      <div class="sub-top-bar">
+        <button class="back-circle-btn" onclick="closeDetailsScreen()" aria-label="Tilbage til Hjem">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </button>
+        <h2 class="sub-top-title">Detaljer</h2>
+      </div>
+
+      <div class="details-main-card">
+        <div class="details-card-header">
+          <h3 class="details-person-name" id="detailsPersonName">lasse</h3>
+          <p class="details-card-subtitle" id="detailsCardSubtitle">e-Boks ID</p>
+        </div>
+
+        <div class="details-qr-area">
+          <div class="live-qr-wrapper" title="Dynamisk verificerings-QR">
+            <canvas id="liveDetailsQrCanvas" width="400" height="400"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="single-action-card">
+        <button class="single-action-btn" onclick="openShareSelectionScreen()">
+          <span>Vælg, hvad du vil dele</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="single-action-card">
+        <button class="single-action-btn danger" onclick="handleDeleteIdAction()">
+          <span>Slet ID</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+            <path d="M10 11v6"/>
+            <path d="M14 11v6"/>
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SKÆRM 3: VÆLG, HVAD DU VIL DELE             -->
+    <!-- ========================================== -->
+    <section id="viewShareSelect" class="screen-view no-scrollbar hidden">
+      <div class="sub-top-bar">
+        <button class="back-circle-btn" onclick="closeShareSelectionScreen()" aria-label="Tilbage til Detaljer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </button>
+        <h2 class="sub-top-title">Vælg, hvad du vil dele</h2>
+      </div>
+
+      <div class="grouped-card" style="margin-top: 4px;">
+        <label class="switch-row">
+          <span>CPR-nummer</span>
+          <span class="ios-switch">
+            <input type="checkbox" id="toggleShareCpr" onchange="toggleShareField('cpr', this.checked)" />
+            <span class="ios-switch-slider"></span>
+          </span>
+        </label>
+        <div class="menu-divider-full"></div>
+
+        <label class="switch-row">
+          <span>Navn</span>
+          <span class="ios-switch">
+            <input type="checkbox" id="toggleShareName" onchange="toggleShareField('name', this.checked)" />
+            <span class="ios-switch-slider"></span>
+          </span>
+        </label>
+        <div class="menu-divider-full"></div>
+
+        <label class="switch-row">
+          <span>Fødselsdag</span>
+          <span class="ios-switch">
+            <input type="checkbox" id="toggleShareBirthday" onchange="toggleShareField('birthday', this.checked)" />
+            <span class="ios-switch-slider"></span>
+          </span>
+        </label>
+        <div class="menu-divider-full"></div>
+
+        <label class="switch-row">
+          <span>E-Boks ID</span>
+          <span class="ios-switch">
+            <input type="checkbox" id="toggleShareEboksId" onchange="toggleShareField('eboksId', this.checked)" />
+            <span class="ios-switch-slider"></span>
+          </span>
+        </label>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SKÆRM 4: INDSTILLINGER                     -->
+    <!-- ========================================== -->
+    <section id="viewSettings" class="screen-view no-scrollbar hidden">
+      <div class="top-bar">
+        <button class="logout-pill-btn" onclick="lockApp()" data-i18n="logOut">Log af</button>
+      </div>
+
+      <h1 class="page-title" data-i18n="settingsTitle">Indstillinger</h1>
+
+      <div class="grouped-card">
+        <button class="menu-row" onclick="openSettingsSubpage('security')">
+          <span class="menu-row-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="11" width="14" height="10" rx="2.5"/>
+              <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+            </svg>
+          </span>
+          <span data-i18n="menuSecurity">Sikkerhed</span>
+        </button>
+        <div class="menu-divider"></div>
+
+        <button class="menu-row" onclick="openSettingsSubpage('language')">
+          <span class="menu-row-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <ellipse cx="12" cy="12" rx="4" ry="9"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+            </svg>
+          </span>
+          <span style="flex: 1;" data-i18n="menuLanguage">Sprog</span>
+        </button>
+        <div class="menu-divider"></div>
+
+        <button class="menu-row" onclick="openSettingsSubpage('about')">
+          <span class="menu-row-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="12" y1="11" x2="12" y2="17"/>
+              <circle cx="12" cy="7.5" r="0.8" fill="currentColor"/>
+            </svg>
+          </span>
+          <span data-i18n="menuAbout">Om</span>
+        </button>
+        <div class="menu-divider"></div>
+
+        <button class="menu-row" onclick="openSettingsSubpage('activity')">
+          <span class="menu-row-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+              <polyline points="3 3 3 8 8 8"/>
+              <polyline points="12 7 12 12 15 14"/>
+            </svg>
+          </span>
+          <span data-i18n="menuActivity">Aktivitet</span>
+        </button>
+        <div class="menu-divider"></div>
+
+        <button class="menu-row" onclick="openSettingsSubpage('help')">
+          <span class="menu-row-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.8-2.5 2.3-2.5 4"/>
+              <circle cx="12" cy="17" r="0.8" fill="currentColor"/>
+            </svg>
+          </span>
+          <span data-i18n="menuHelp">Hjælp</span>
+        </button>
+      </div>
+
+      <div class="delete-wallet-wrap">
+        <button class="delete-wallet-btn" onclick="openSecretWalletEditor()" data-i18n="deleteWallet">Slet e-Wallet</button>
+        <span class="version-label">1.10.22 (127)</span>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- BUNDNAVIGATION (FLOATING PILL TABBAR)      -->
+    <!-- ========================================== -->
+    <nav class="bottom-nav-container">
+      <div class="bottom-nav-pill">
+        <button id="tabHome" class="nav-tab-btn active" onclick="switchTab('home')">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+          <span class="nav-tab-label" data-i18n="navHome">Hjem</span>
+        </button>
+
+        <button id="tabSettings" class="nav-tab-btn" onclick="switchTab('settings')">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span class="nav-tab-label" data-i18n="navSettings">Indstillinger</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- MODAL 1: VANDRET VISNING (FULD SORT SKÆRM) -->
+    <!-- ========================================== -->
+    <div id="landscapeModal" class="landscape-overlay hidden">
+      <div class="landscape-rotator" id="landscapeRotator">
+        <button class="landscape-close-btn" onclick="closeLandscapeView()" aria-label="Luk vandret visning">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+
+        <div class="landscape-viewport">
+          <div class="landscape-track-window">
+            <div class="carousel-track" id="landscapeCarouselTrack"></div>
+          </div>
+        </div>
+
+        <div class="landscape-dots" id="landscapePaginationDots"></div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 2: QR-SCANNER / TILFØJ BEVIS         -->
+    <!-- ========================================== -->
+    <div id="scannerModal" class="modal-overlay hidden" style="background: #000000; color: #FFFFFF; justify-content: space-between; padding: 28px 24px 36px;">
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+        <h3 style="margin: 0; font-size: 18px; font-weight: 700;">Tilføj bevis / Scan QR</h3>
+        <button onclick="closeQrScannerModal()" style="width: 34px; height: 34px; border-radius: 99px; border: none; background: #1C1C1E; color: #FFF; cursor: pointer;">✕</button>
+      </div>
+
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 20px;">
+        <div style="width: 240px; height: 240px; border-radius: 26px; border: 2px solid #2C2C2E; background: #141416; display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center; position: relative;">
+          <div style="position: absolute; top: 12px; left: 12px; width: 24px; height: 24px; border-top: 3px solid #D93848; border-left: 3px solid #D93848; border-radius: 8px 0 0 0;"></div>
+          <div style="position: absolute; top: 12px; right: 12px; width: 24px; height: 24px; border-top: 3px solid #D93848; border-right: 3px solid #D93848; border-radius: 0 8px 0 0;"></div>
+          <div style="position: absolute; bottom: 12px; left: 12px; width: 24px; height: 24px; border-bottom: 3px solid #D93848; border-left: 3px solid #D93848; border-radius: 0 0 0 8px;"></div>
+          <div style="position: absolute; bottom: 12px; right: 12px; width: 24px; height: 24px; border-bottom: 3px solid #D93848; border-right: 3px solid #D93848; border-radius: 0 0 8px 0;"></div>
+          <span style="font-size: 13px; color: #8E8E93;">Ret kameraet mod en e-Boks udsteder- eller verificerings-QR</span>
+        </div>
+        <button onclick="simulateQrScanSuccess()" style="border: none; background: #1C1C1E; color: #FFF; padding: 12px 22px; border-radius: 999px; font-size: 14px; font-weight: 600; cursor: pointer;">
+          Simulér scanning
+        </button>
+      </div>
+
+      <p style="text-align: center; font-size: 12px; color: #636366; margin: 0;">Krypteret forbindelse via e-Boks e-Wallet</p>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 3: HEMMELIG REDIGERING ("SLET E-WALLET") -->
+    <!-- ========================================== -->
+    <div id="secretEditorModal" class="modal-overlay hidden">
+      <div class="modal-backdrop" onclick="closeSecretWalletEditor()"></div>
+      <div class="sheet-box no-scrollbar">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h3 class="sheet-title">Rediger oplysninger</h3>
+          <button class="close-circle-btn" onclick="closeSecretWalletEditor()">✕</button>
+        </div>
+
+        <form onsubmit="saveSecretEditorForm(event)">
+          <div class="form-group">
+            <label class="form-label">Udseende</label>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; background: var(--bg-home-menu); padding: 4px; border-radius: 12px; gap: 4px;">
+              <button type="button" id="themeBtnLight" onclick="setThemeMode('light')" style="border: none; border-radius: 9px; padding: 10px 12px; font-size: 14px; font-weight: 600; cursor: pointer;">Lys tilstand</button>
+              <button type="button" id="themeBtnDark" onclick="setThemeMode('dark')" style="border: none; border-radius: 9px; padding: 10px 12px; font-size: 14px; font-weight: 600; cursor: pointer;">Mørk tilstand</button>
+            </div>
+          </div>
+
+          <div class="form-group" style="background: var(--bg-home-menu); border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+            <span style="font-size: 14px; font-weight: 500; color: var(--text-primary);">Vis "Tilføj pasfoto" på Hjem</span>
+            <label class="ios-switch">
+              <input type="checkbox" id="toggleShowPassportBtn" onchange="toggleShowPassportBtn(this.checked)" />
+              <span class="ios-switch-slider"></span>
+            </label>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Fulde navn (synkroniseres på alle kort &amp; Detaljer)</label>
+            <input type="text" id="inputFullName" class="form-input" required placeholder="lasse" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Aldersmærke på Aldersbevis (f.eks. 16+, 18+, 27+)</label>
+            <input type="text" id="inputAgeBadge" class="form-input" required placeholder="16+" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">CPR-nummer (bruges ved deling)</label>
+            <input type="text" id="inputCprNumber" class="form-input" placeholder="140508-1943" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Fødselsdag (bruges ved deling)</label>
+            <input type="text" id="inputBirthday" class="form-input" placeholder="14.05.2008" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Pasfoto (synkroniseres på alle kort)</label>
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div id="formPhotoPreviewWrap" style="width: 48px; height: 64px; border-radius: 10px; background: var(--bg-home-menu); overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"></div>
+              <div style="flex: 1; display: flex; flex-direction: column; gap: 6px;">
+                <label class="secondary-btn" style="text-align: center; cursor: pointer;">
+                  Vælg pasfoto fra enhed
+                  <input type="file" accept="image/*" onchange="handleModalPhotoUpload(event)" class="hidden" />
+                </label>
+                <button type="button" class="secondary-btn" onclick="clearCardPhoto()" style="color: var(--text-secondary);">
+                  Fjern pasfoto (brug silhuet)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="primary-btn" style="margin-top: 8px;">Gem ændringer</button>
+
+          <div style="margin-top: 14px; text-align: center;">
+            <button type="button" onclick="resetToFactoryDefaults()" style="border: none; background: none; font-size: 12px; color: var(--text-secondary); cursor: pointer; text-decoration: underline;">
+              Nulstil e-Wallet til standarddata
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 4: INDSTILLINGER UNDERSKÆRM         -->
+    <!-- ========================================== -->
+    <div id="settingsSubModal" class="modal-overlay hidden">
+      <div class="modal-backdrop" onclick="closeSettingsSubpage()"></div>
+      <div class="sheet-box no-scrollbar">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h3 class="sheet-title" id="settingsSubTitle">Sikkerhed</h3>
+          <button class="close-circle-btn" onclick="closeSettingsSubpage()">✕</button>
+        </div>
+        <div id="settingsSubContent" style="display: flex; flex-direction: column; gap: 12px;"></div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- LÅSESKÆRM (LOG AF -> LOG IND IGEN)         -->
+    <!-- ========================================== -->
+    <div id="lockScreen" class="lock-screen hidden">
+      <div style="text-align: center;">
+        <div style="width: 56px; height: 56px; border-radius: 15px; background: var(--accent-red); color: #FFFFFF; font-size: 30px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">e</div>
+        <h2 style="margin: 0 0 6px; font-size: 22px; font-weight: 700; color: var(--text-primary);" data-i18n="lockedTitle">Du er logget af</h2>
+        <p style="margin: 0; font-size: 14px; color: var(--text-secondary);" data-i18n="lockedSub">Indtast PIN-kode (1234) eller log ind igen</p>
+        <div class="pin-dots-row" id="pinDots" style="justify-content: center;">
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+        </div>
+        <p id="pinErrorMsg" style="margin: 4px 0 0; font-size: 12px; color: var(--accent-red); opacity: 0; transition: opacity 0.2s;">Forkert PIN-kode. Prøv igen.</p>
+      </div>
+
+      <div class="keypad-grid">
+        <button class="keypad-btn" onclick="enterPinDigit('1')">1</button>
+        <button class="keypad-btn" onclick="enterPinDigit('2')">2</button>
+        <button class="keypad-btn" onclick="enterPinDigit('3')">3</button>
+        <button class="keypad-btn" onclick="enterPinDigit('4')">4</button>
+        <button class="keypad-btn" onclick="enterPinDigit('5')">5</button>
+        <button class="keypad-btn" onclick="enterPinDigit('6')">6</button>
+        <button class="keypad-btn" onclick="enterPinDigit('7')">7</button>
+        <button class="keypad-btn" onclick="enterPinDigit('8')">8</button>
+        <button class="keypad-btn" onclick="enterPinDigit('9')">9</button>
+        <button class="keypad-btn" id="faceIdUnlockBtn" onclick="unlockWithFaceID()" style="font-size: 13px; font-weight: 600; color: var(--accent-red);">Face ID</button>
+        <button class="keypad-btn" onclick="enterPinDigit('0')">0</button>
+        <button class="keypad-btn" onclick="deletePinDigit()" style="font-size: 18px;">⌫</button>
+      </div>
+
+      <div style="width: 100%; max-width: 280px;">
+        <button type="button" class="primary-btn" onclick="unlockQuickLogin()">Log ind igen</button>
+      </div>
+    </div>
+
+    <!-- Toast-besked -->
+    <div id="iosToast" class="toast-banner">Gemt</div>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function safeGetStorage(key) {
+        try {
+          return window.localStorage ? window.localStorage.getItem(key) : null;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function safeSetStorage(key, value) {
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(key, value);
+          }
+        } catch (err) {
+          // Ignorer hvis storage er blokeret
+        }
+      }
+
+      const STORAGE_KEY = 'eboks_ewallet_state_v8';
+
+      const DEFAULT_CARDS = [
+        {
+          id: 'eboks-id-1',
+          badge: 'E-BOKS ID',
+          layout: 'standard',
+          theme: 'red',
+          label: 'Navn',
+          value: 'lasse',
+          ageValue: '16+',
+          photo: ''
+        },
+        {
+          id: 'aldersbevis-1',
+          badge: 'ALDERSBEVIS',
+          layout: 'age',
+          theme: 'teal',
+          label: 'Navn',
+          value: 'lasse',
+          ageValue: '16+',
+          photo: ''
+        }
+      ];
+
+      const TRANSLATIONS = {
+        da: {
+          homeTitle: 'Hjem',
+          addPassportPhoto: 'Tilføj pasfoto',
+          landscapeView: 'Vandret visning',
+          shareInfo: 'Del dine oplysninger',
+          navHome: 'Hjem',
+          navSettings: 'Indstillinger',
+          logOut: 'Log af',
+          settingsTitle: 'Indstillinger',
+          menuSecurity: 'Sikkerhed',
+          menuLanguage: 'Sprog',
+          menuAbout: 'Om',
+          menuActivity: 'Aktivitet',
+          menuHelp: 'Hjælp',
+          deleteWallet: 'Slet e-Wallet',
+          lockedTitle: 'Du er logget af',
+          lockedSub: 'Indtast PIN-kode (1234) eller log ind igen'
+        },
+        en: {
+          homeTitle: 'Home',
+          addPassportPhoto: 'Add passport photo',
+          landscapeView: 'Landscape view',
+          shareInfo: 'Share your details',
+          navHome: 'Home',
+          navSettings: 'Settings',
+          logOut: 'Log out',
+          settingsTitle: 'Settings',
+          menuSecurity: 'Security',
+          menuLanguage: 'Language',
+          menuAbout: 'About',
+          menuActivity: 'Activity',
+          menuHelp: 'Help',
+          deleteWallet: 'Delete e-Wallet',
+          lockedTitle: 'You are logged out',
+          lockedSub: 'Enter PIN (1234) or log in again'
+        }
+      };
+
+      function loadInitialState() {
+        const defaultState = {
+          cards: JSON.parse(JSON.stringify(DEFAULT_CARDS)),
+          activeCardIndex: 0,
+          cpr: '140508-1943',
+          birthday: '14.05.2008',
+          sharePrefs: {
+            cpr: false,
+            name: false,
+            birthday: false,
+            eboksId: false
+          },
+          pin: '1234',
+          faceIdEnabled: true,
+          language: 'da',
+          theme: 'light',
+          showPassportBtn: false,
+          activityLog: [
+            { title: 'E-Boks ID oprettet', time: 'I dag, 01:43' },
+            { title: 'Aldersbevis aktiveret (16+)', time: 'I dag, 01:43' }
+          ]
+        };
+
+        const raw = safeGetStorage(STORAGE_KEY);
+        if (!raw) return defaultState;
+
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.cards) && parsed.cards.length > 0) {
+            return {
+              ...defaultState,
+              ...parsed,
+              sharePrefs: { ...defaultState.sharePrefs, ...(parsed.sharePrefs || {}) },
+              activeCardIndex: Math.min(Math.max(0, parsed.activeCardIndex || 0), parsed.cards.length - 1)
+            };
+          }
+        } catch (err) {
+          // Fald tilbage til defaultState
+        }
+        return defaultState;
+      }
+
+      const appState = loadInitialState();
+
+      function persistState() {
+        safeSetStorage(STORAGE_KEY, JSON.stringify(appState));
+      }
+
+      function escapeHTML(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // =================================================
+      // TEMA, STATUSBAR-META & VALGFRI PASFOTO-KNAP
+      // =================================================
+      function applyThemeAndOptionalUI() {
+        const isDark = appState.theme === 'dark';
+        const shell = document.getElementById('appShell');
+        if (shell) {
+          shell.classList.toggle('theme-dark', isDark);
+        }
+        document.body.classList.toggle('theme-dark-body', isDark);
+
+        const statusMeta = document.getElementById('appleStatusBarMeta');
+        if (statusMeta) {
+          statusMeta.setAttribute('content', isDark ? 'black-translucent' : 'default');
+        }
+        const themeMeta = document.getElementById('themeColorMeta');
+        if (themeMeta) {
+          themeMeta.setAttribute('content', isDark ? '#000000' : '#FFFFFF');
+        }
+
+        const photoActionGroup = document.getElementById('passportPhotoActionGroup');
+        if (photoActionGroup) {
+          photoActionGroup.classList.toggle('hidden', !appState.showPassportBtn);
+        }
+
+        const toggleBtn = document.getElementById('toggleShowPassportBtn');
+        if (toggleBtn) {
+          toggleBtn.checked = !!appState.showPassportBtn;
+        }
+
+        const lightBtn = document.getElementById('themeBtnLight');
+        const darkBtn = document.getElementById('themeBtnDark');
+        if (lightBtn && darkBtn) {
+          lightBtn.style.backgroundColor = !isDark ? 'var(--bg-card)' : 'transparent';
+          lightBtn.style.color = !isDark ? 'var(--text-primary)' : 'var(--text-secondary)';
+          lightBtn.style.boxShadow = !isDark ? '0 2px 6px rgba(0,0,0,0.08)' : 'none';
+
+          darkBtn.style.backgroundColor = isDark ? 'var(--bg-card)' : 'transparent';
+          darkBtn.style.color = isDark ? 'var(--text-primary)' : 'var(--text-secondary)';
+          darkBtn.style.boxShadow = isDark ? '0 2px 6px rgba(0,0,0,0.35)' : 'none';
+        }
+      }
+
+      function setThemeMode(mode) {
+        appState.theme = mode === 'dark' ? 'dark' : 'light';
+        persistState();
+        applyThemeAndOptionalUI();
+      }
+
+      function toggleShowPassportBtn(checked) {
+        appState.showPassportBtn = !!checked;
+        persistState();
+        applyThemeAndOptionalUI();
+      }
+
+      // =================================================
+      // SVG GRAFIK (E-BOKS LOGO & PORTRÆT-SILHUET)
+      // =================================================
+      let logoUidCounter = 0;
+
+      function getEboksLogoBoxSVG() {
+        logoUidCounter += 1;
+        const maskId = 'eboksLogoCutout_' + logoUidCounter;
+        return `
+          <svg viewBox="0 0 26 26" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <mask id="${maskId}">
+                <rect x="0" y="0" width="26" height="26" rx="6" fill="#FFFFFF"/>
+                <path fill-rule="evenodd" clip-rule="evenodd"
+                  d="M 10.6 5.4 L 15.4 5.4 L 18.8 8.8 L 18.8 14.0 L 9.8 14.0 L 9.8 17.0 L 11.4 18.4 L 15.2 18.4 L 16.4 17.0 L 18.8 17.0 L 18.8 17.8 L 15.6 20.6 L 10.4 20.6 L 7.2 17.4 L 7.2 8.8 Z M 9.8 9.4 L 9.8 11.8 L 16.2 11.8 L 16.2 9.4 L 14.8 7.8 L 11.2 7.8 Z"
+                  fill="#000000"/>
+              </mask>
+            </defs>
+            <rect x="0" y="0" width="26" height="26" rx="6" fill="#FFFFFF" mask="url(#${maskId})"/>
+          </svg>
+        `;
+      }
+
+      function getSilhouetteSVG() {
+        return `
+          <svg viewBox="0 0 84 112" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="42" cy="41" r="14.5" stroke="rgba(255,255,255,0.42)" stroke-width="1.35" />
+            <path d="M18 93 C18 74, 28 65, 42 65 C56 65, 66 74, 66 93" stroke="rgba(255,255,255,0.42)" stroke-width="1.35" stroke-linecap="round" />
+          </svg>
+        `;
+      }
+
+      function buildPortraitHTML(photoUrl) {
+        if (photoUrl && photoUrl.trim() !== '') {
+          return `
+            <div class="portrait-slot has-photo">
+              <img src="${escapeHTML(photoUrl)}" alt="Pasfoto" onerror="this.parentElement.classList.remove('has-photo'); this.parentElement.innerHTML = window.__getSilhouetteSVG();" />
+            </div>
+          `;
+        }
+        return `<div class="portrait-slot">${getSilhouetteSVG()}</div>`;
+      }
+
+      function buildCardInnerHTML(card, isLandscape) {
+        const themeClass = card.theme === 'teal' ? 'card-teal' : 'card-red';
+        const surfaceExtra = isLandscape ? 'landscape-card-surface' : '';
+        const portraitHtml = buildPortraitHTML(card.photo);
+
+        const bodyHtml = card.layout === 'age'
+          ? `
+            <div class="card-details-age">
+              <span class="card-age-number">${escapeHTML(card.ageValue || '16+')}</span>
+            </div>
+          `
+          : `
+            <div class="card-details-std">
+              <span class="card-field-label">${escapeHTML(card.label || 'Navn')}</span>
+              <span class="card-field-value">${escapeHTML(card.value || 'lasse')}</span>
+            </div>
+          `;
+
+        return `
+          <div class="id-card-surface ${themeClass} ${surfaceExtra}">
+            <div class="holo-shimmer"></div>
+
+            <svg viewBox="0 0 360 225" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1;">
+              <path d="M 185 0 L 360 0 L 360 112 L 295 162 C 275 178, 252 178, 232 162 L 152 72 Z" fill="rgba(255,255,255,0.065)" />
+              <path d="M 0 58 C 48 16, 118 28, 152 94 C 176 140, 178 192, 168 225 L 0 225 Z" fill="rgba(255,255,255,0.045)" />
+            </svg>
+
+            <div class="card-header-row">
+              <div class="eboks-brand">
+                <div class="eboks-e-box">${getEboksLogoBoxSVG()}</div>
+                <span class="eboks-wordmark">Boks</span>
+              </div>
+              <span class="card-badge-text">${escapeHTML(card.badge)}</span>
+            </div>
+
+            <div class="card-body-row">
+              ${portraitHtml}
+              ${bodyHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      // =================================================
+      // KARRUSEL & LANGSOM SHINE-ANIMATION (INGEN COOLDOWN)
+      // =================================================
+      let ambientShineTimer = null;
+
+      function triggerShineOnTrack(trackEl, index) {
+        if (!trackEl) return;
+        const slide = trackEl.children[index];
+        if (!slide) return;
+        const shimmer = slide.querySelector('.holo-shimmer');
+        if (!shimmer) return;
+        shimmer.classList.remove('holo-boost');
+        void shimmer.offsetWidth;
+        shimmer.classList.add('holo-boost');
+      }
+
+      function scheduleAmbientShine() {
+        if (ambientShineTimer) clearTimeout(ambientShineTimer);
+        const nextDelay = 7000 + Math.floor(Math.random() * 3000);
+        ambientShineTimer = setTimeout(() => {
+          const homeVisible = !document.getElementById('viewHome').classList.contains('hidden');
+          const landscapeVisible = !document.getElementById('landscapeModal').classList.contains('hidden');
+          if (landscapeVisible) {
+            triggerShineOnTrack(document.getElementById('landscapeCarouselTrack'), appState.activeCardIndex);
+          } else if (homeVisible) {
+            triggerShineOnTrack(document.getElementById('carouselTrack'), appState.activeCardIndex);
+          }
+          scheduleAmbientShine();
+        }, nextDelay);
+      }
+
+      function renderCarousel() {
+        const track = document.getElementById('carouselTrack');
+        const dotsWrap = document.getElementById('paginationDots');
+        if (!track || !dotsWrap) return;
+
+        track.innerHTML = appState.cards.map((card, idx) => `
+          <div class="carousel-slide">
+            <div class="id-card-aspect" onclick="handleCardTap(${idx})">
+              ${buildCardInnerHTML(card, false)}
+            </div>
+          </div>
+        `).join('');
+
+        dotsWrap.innerHTML = appState.cards.map((card, idx) => `
+          <button class="dot-btn ${idx === appState.activeCardIndex ? 'active' : ''}" onclick="goToCard(${idx})" aria-label="Kort ${idx + 1}"></button>
+        `).join('');
+
+        updateCarouselPosition(false);
+        renderLandscapeCarousel();
+      }
+
+      function renderLandscapeCarousel() {
+        const track = document.getElementById('landscapeCarouselTrack');
+        const dotsWrap = document.getElementById('landscapePaginationDots');
+        if (!track || !dotsWrap) return;
+
+        track.innerHTML = appState.cards.map((card, idx) => `
+          <div class="landscape-slide">
+            <div class="landscape-card-aspect" onclick="handleLandscapeCardTap(${idx})">
+              ${buildCardInnerHTML(card, true)}
+            </div>
+          </div>
+        `).join('');
+
+        dotsWrap.innerHTML = appState.cards.map((card, idx) => `
+          <button class="landscape-dot ${idx === appState.activeCardIndex ? 'active' : ''}" onclick="goToCard(${idx})" aria-label="Vandret kort ${idx + 1}"></button>
+        `).join('');
+
+        updateLandscapeCarouselPosition(false);
+      }
+
+      function updateCarouselPosition(withShine) {
+        const track = document.getElementById('carouselTrack');
+        if (!track) return;
+        track.style.transform = `translateX(-${appState.activeCardIndex * 100}%)`;
+
+        const dots = document.getElementById('paginationDots')?.children || [];
+        for (let i = 0; i < dots.length; i++) {
+          dots[i].classList.toggle('active', i === appState.activeCardIndex);
+        }
+
+        if (withShine) {
+          triggerShineOnTrack(track, appState.activeCardIndex);
+        }
+      }
+
+      function updateLandscapeCarouselPosition(withShine) {
+        const track = document.getElementById('landscapeCarouselTrack');
+        if (!track) return;
+        track.style.transform = `translateX(-${appState.activeCardIndex * 100}%)`;
+
+        const dots = document.getElementById('landscapePaginationDots')?.children || [];
+        for (let i = 0; i < dots.length; i++) {
+          dots[i].classList.toggle('active', i === appState.activeCardIndex);
+        }
+
+        if (withShine) {
+          triggerShineOnTrack(track, appState.activeCardIndex);
+        }
+      }
+
+      function goToCard(index) {
+        if (index < 0 || index >= appState.cards.length) return;
+        const changed = appState.activeCardIndex !== index;
+        appState.activeCardIndex = index;
+        persistState();
+        updateCarouselPosition(changed);
+        updateLandscapeCarouselPosition(changed);
+      }
+
+      function handleCardTap(index) {
+        if (index !== appState.activeCardIndex) {
+          goToCard(index);
+        } else if (appState.cards.length > 1) {
+          goToCard((index + 1) % appState.cards.length);
+        } else {
+          triggerShineOnTrack(document.getElementById('carouselTrack'), index);
+        }
+      }
+
+      function initHomeSwipe() {
+        const container = document.getElementById('carouselContainer');
+        if (!container) return;
+
+        let startX = 0;
+        let deltaX = 0;
+        let dragging = false;
+        let moved = false;
+
+        const onStart = (x) => {
+          const track = document.getElementById('carouselTrack');
+          if (!track) return;
+          startX = x;
+          deltaX = 0;
+          dragging = true;
+          moved = false;
+          track.classList.add('is-dragging');
+        };
+
+        const onMove = (x) => {
+          if (!dragging) return;
+          const track = document.getElementById('carouselTrack');
+          if (!track) return;
+          deltaX = x - startX;
+          if (Math.abs(deltaX) > 6) moved = true;
+
+          let effective = deltaX;
+          if ((appState.activeCardIndex === 0 && deltaX > 0) ||
+              (appState.activeCardIndex === appState.cards.length - 1 && deltaX < 0)) {
+            effective = deltaX * 0.32;
+          }
+
+          const width = container.offsetWidth || 360;
+          const pct = (effective / width) * 100;
+          track.style.transform = `translateX(calc(-${appState.activeCardIndex * 100}% + ${pct}%))`;
+
+          const activeShimmer = track.children[appState.activeCardIndex]?.querySelector('.holo-shimmer');
+          if (activeShimmer && Math.abs(deltaX) > 8) {
+            const progress = Math.max(-1, Math.min(1, deltaX / (width * 0.6)));
+            activeShimmer.style.animation = 'none';
+            activeShimmer.style.opacity = '0.42';
+            activeShimmer.style.transform = `translateX(${60 + progress * 115}%) rotate(22deg)`;
+          }
+        };
+
+        const onEnd = () => {
+          if (!dragging) return;
+          dragging = false;
+          const track = document.getElementById('carouselTrack');
+          if (!track) return;
+          track.classList.remove('is-dragging');
+
+          track.querySelectorAll('.holo-shimmer').forEach(s => {
+            s.style.animation = '';
+            s.style.opacity = '';
+            s.style.transform = '';
+          });
+
+          const width = container.offsetWidth || 360;
+          const threshold = width * 0.16;
+          if (deltaX < -threshold && appState.activeCardIndex < appState.cards.length - 1) {
+            goToCard(appState.activeCardIndex + 1);
+          } else if (deltaX > threshold && appState.activeCardIndex > 0) {
+            goToCard(appState.activeCardIndex - 1);
+          } else {
+            updateCarouselPosition(moved);
+          }
+        };
+
+        container.addEventListener('touchstart', e => onStart(e.touches[0].clientX), { passive: true });
+        container.addEventListener('touchmove', e => onMove(e.touches[0].clientX), { passive: true });
+        container.addEventListener('touchend', onEnd);
+
+        container.addEventListener('mousedown', e => {
+          if (e.button === 0) onStart(e.clientX);
+        });
+        window.addEventListener('mousemove', e => {
+          if (dragging) onMove(e.clientX);
+        });
+        window.addEventListener('mouseup', () => {
+          if (dragging) onEnd();
+        });
+      }
+
+      // =================================================
+      // PASFOTO UPLOAD FRA HJEM
+      // =================================================
+      function triggerPassportPhotoPicker() {
+        const input = document.getElementById('directPassportInput');
+        if (input) {
+          input.value = '';
+          input.click();
+        }
+      }
+
+      function handleDirectPhotoUpload(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const photoData = e.target.result;
+          appState.cards = appState.cards.map(c => ({ ...c, photo: photoData }));
+          persistState();
+          renderCarousel();
+          showToast('Pasfoto opdateret på alle kort');
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // =================================================
+      // SKÆRM-NAVIGATION & DETALJER (80x80 IKKE-SCANBAR QR)
+      // =================================================
+      let liveQrInterval = null;
+      let qrTickCounter = 0;
+
+      function hideAllScreens() {
+        document.getElementById('viewHome').classList.add('hidden');
+        document.getElementById('viewDetails').classList.add('hidden');
+        document.getElementById('viewShareSelect').classList.add('hidden');
+        document.getElementById('viewSettings').classList.add('hidden');
+      }
+
+      function setBottomNavActive(tab) {
+        document.getElementById('tabHome').classList.toggle('active', tab === 'home');
+        document.getElementById('tabSettings').classList.toggle('active', tab === 'settings');
+      }
+
+      function startLiveQrTicker() {
+        stopLiveQrTicker();
+        renderLive80x80Qr();
+        liveQrInterval = setInterval(renderLive80x80Qr, 220);
+      }
+
+      function stopLiveQrTicker() {
+        if (liveQrInterval) {
+          clearInterval(liveQrInterval);
+          liveQrInterval = null;
+        }
+      }
+
+      function openDetailsScreen() {
+        const activeCard = appState.cards[appState.activeCardIndex] || appState.cards[0];
+        document.getElementById('detailsPersonName').textContent = activeCard.value || 'lasse';
+        document.getElementById('detailsCardSubtitle').textContent = activeCard.layout === 'age' ? 'Aldersbevis' : 'e-Boks ID';
+
+        hideAllScreens();
+        document.getElementById('viewDetails').classList.remove('hidden');
+        setBottomNavActive('home');
+        startLiveQrTicker();
+      }
+
+      function closeDetailsScreen() {
+        stopLiveQrTicker();
+        hideAllScreens();
+        document.getElementById('viewHome').classList.remove('hidden');
+        setBottomNavActive('home');
+      }
+
+      function openShareSelectionScreen() {
+        stopLiveQrTicker();
+        document.getElementById('toggleShareCpr').checked = !!appState.sharePrefs.cpr;
+        document.getElementById('toggleShareName').checked = !!appState.sharePrefs.name;
+        document.getElementById('toggleShareBirthday').checked = !!appState.sharePrefs.birthday;
+        document.getElementById('toggleShareEboksId').checked = !!appState.sharePrefs.eboksId;
+
+        hideAllScreens();
+        document.getElementById('viewShareSelect').classList.remove('hidden');
+        setBottomNavActive('home');
+      }
+
+      function closeShareSelectionScreen() {
+        hideAllScreens();
+        document.getElementById('viewDetails').classList.remove('hidden');
+        setBottomNavActive('home');
+        startLiveQrTicker();
+      }
+
+      function toggleShareField(key, isChecked) {
+        appState.sharePrefs[key] = !!isChecked;
+        persistState();
+      }
+
+      function handleDeleteIdAction() {
+        showToast('Sletning kræver bekræftelse under Indstillinger');
+      }
+
+      function renderLive80x80Qr() {
+        const canvas = document.getElementById('liveDetailsQrCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const dprSize = 400;
+        if (canvas.width !== dprSize || canvas.height !== dprSize) {
+          canvas.width = dprSize;
+          canvas.height = dprSize;
+        }
+
+        qrTickCounter += 1;
+        const activeCard = appState.cards[appState.activeCardIndex] || appState.cards[0];
+        const payloadStr = [
+          activeCard.value,
+          appState.sharePrefs.cpr ? appState.cpr : '',
+          appState.sharePrefs.name ? activeCard.value : '',
+          appState.sharePrefs.birthday ? appState.birthday : '',
+          appState.sharePrefs.eboksId ? activeCard.badge : '',
+          String(qrTickCounter),
+          String(Date.now())
+        ].join('|');
+
+        let hash = 2166136261;
+        for (let i = 0; i < payloadStr.length; i++) {
+          hash ^= payloadStr.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+
+        const size = 80;
+        const cell = dprSize / size;
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, dprSize, dprSize);
+
+        const drawBrokenCornerMarker = (gx, gy, variant) => {
+          for (let r = 0; r < 7; r++) {
+            for (let c = 0; c < 7; c++) {
+              const isOuterEdge = r === 0 || r === 6 || c === 0 || c === 6;
+              const isInnerBlock = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+              const brokenGap = (variant === 0 && r === 0 && c === 3) ||
+                                (variant === 1 && r === 3 && c === 6) ||
+                                (variant === 2 && r === 6 && c === 3) ||
+                                (r === 3 && c === 3 && (qrTickCounter + variant) % 2 === 0);
+              if ((isOuterEdge || isInnerBlock) && !brokenGap) {
+                ctx.fillStyle = '#050505';
+                ctx.fillRect(Math.round((gx + c) * cell), Math.round((gy + r) * cell), Math.ceil(cell), Math.ceil(cell));
+              }
+            }
+          }
+          for (let i = 0; i < 8; i++) {
+            if (((qrTickCounter + i + variant) & 1) === 0) {
+              const sx = gx === 0 ? 7 : gx - 1;
+              const sy = gy + i;
+              if (sx >= 0 && sx < size && sy >= 0 && sy < size) {
+                ctx.fillStyle = '#141416';
+                ctx.fillRect(Math.round(sx * cell), Math.round(sy * cell), Math.ceil(cell), Math.ceil(cell));
+              }
+            }
+            if (((qrTickCounter + i * 3 + variant) & 1) === 1) {
+              const hx = gx + i;
+              const hy = gy === 0 ? 7 : gy - 1;
+              if (hx >= 0 && hx < size && hy >= 0 && hy < size) {
+                ctx.fillStyle = '#141416';
+                ctx.fillRect(Math.round(hx * cell), Math.round(hy * cell), Math.ceil(cell), Math.ceil(cell));
+              }
+            }
+          }
+        };
+
+        drawBrokenCornerMarker(0, 0, 0);
+        drawBrokenCornerMarker(size - 7, 0, 1);
+        drawBrokenCornerMarker(0, size - 7, 2);
+
+        const isCornerZone = (r, c) => {
+          if (r < 8 && c < 8) return true;
+          if (r < 8 && c >= size - 8) return true;
+          if (r >= size - 8 && c < 8) return true;
+          return false;
+        };
+
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (isCornerZone(r, c)) continue;
+
+            let bitSeed = hash ^ Math.imul(r, 73856093) ^ Math.imul(c, 19349663) ^ Math.imul(qrTickCounter, 83492791);
+            bitSeed = Math.imul((bitSeed >>> 16) ^ bitSeed, 0x45d9f3b);
+            bitSeed = Math.imul((bitSeed >>> 16) ^ bitSeed, 0x27d4eb2f);
+            bitSeed = (bitSeed >>> 16) ^ bitSeed;
+
+            if ((bitSeed & 1) === 1) {
+              const tone = (bitSeed >>> 4) & 3;
+              ctx.fillStyle = tone === 0 ? '#000000' : (tone === 1 ? '#0E0E11' : (tone === 2 ? '#1A1A1F' : '#050505'));
+              ctx.fillRect(Math.round(c * cell), Math.round(r * cell), Math.ceil(cell), Math.ceil(cell));
+            } else if (((bitSeed >>> 8) & 15) === 0) {
+              ctx.fillStyle = '#E6E8EC';
+              ctx.fillRect(Math.round(c * cell), Math.round(r * cell), Math.ceil(cell), Math.ceil(cell));
+            }
+          }
+        }
+      }
+
+      // =================================================
+      // VANDRET VISNING (LANDSKABSKARRUSEL)
+      // =================================================
+      function handleLandscapeCardTap(index) {
+        if (index !== appState.activeCardIndex) {
+          goToCard(index);
+        } else if (appState.cards.length > 1) {
+          goToCard((index + 1) % appState.cards.length);
+        } else {
+          triggerShineOnTrack(document.getElementById('landscapeCarouselTrack'), index);
+        }
+      }
+
+      function openLandscapeView() {
+        const modal = document.getElementById('landscapeModal');
+        modal.classList.remove('hidden');
+        renderLandscapeCarousel();
+        setTimeout(() => {
+          triggerShineOnTrack(document.getElementById('landscapeCarouselTrack'), appState.activeCardIndex);
+        }, 50);
+      }
+
+      function closeLandscapeView() {
+        document.getElementById('landscapeModal').classList.add('hidden');
+        updateCarouselPosition(true);
+      }
+
+      function initLandscapeSwipe() {
+        const rotator = document.getElementById('landscapeRotator');
+        if (!rotator) return;
+
+        let startPos = 0;
+        let delta = 0;
+        let dragging = false;
+        let moved = false;
+
+        const isRotated = () => !(window.matchMedia('(orientation: landscape) and (min-width: 500px)').matches);
+        const getCoord = (cx, cy) => (isRotated() ? cy : cx);
+
+        const onStart = (cx, cy) => {
+          const track = document.getElementById('landscapeCarouselTrack');
+          if (!track) return;
+          startPos = getCoord(cx, cy);
+          delta = 0;
+          dragging = true;
+          moved = false;
+          track.classList.add('is-dragging');
+        };
+
+        const onMove = (cx, cy) => {
+          if (!dragging) return;
+          const track = document.getElementById('landscapeCarouselTrack');
+          if (!track) return;
+
+          delta = getCoord(cx, cy) - startPos;
+          if (Math.abs(delta) > 6) moved = true;
+
+          let effective = delta;
+          if ((appState.activeCardIndex === 0 && delta > 0) ||
+              (appState.activeCardIndex === appState.cards.length - 1 && delta < 0)) {
+            effective = delta * 0.32;
+          }
+
+          const cardW = (track.parentElement && track.parentElement.offsetWidth) || 420;
+          const pct = (effective / cardW) * 100;
+          track.style.transform = `translateX(calc(-${appState.activeCardIndex * 100}% + ${pct}%))`;
+
+          const activeShimmer = track.children[appState.activeCardIndex]?.querySelector('.holo-shimmer');
+          if (activeShimmer && Math.abs(delta) > 8) {
+            const progress = Math.max(-1, Math.min(1, delta / (cardW * 0.6)));
+            activeShimmer.style.animation = 'none';
+            activeShimmer.style.opacity = '0.42';
+            activeShimmer.style.transform = `translateX(${60 + progress * 115}%) rotate(22deg)`;
+          }
+        };
+
+        const onEnd = () => {
+          if (!dragging) return;
+          dragging = false;
+          const track = document.getElementById('landscapeCarouselTrack');
+          if (!track) return;
+          track.classList.remove('is-dragging');
+
+          track.querySelectorAll('.holo-shimmer').forEach(s => {
+            s.style.animation = '';
+            s.style.opacity = '';
+            s.style.transform = '';
+          });
+
+          const cardW = (track.parentElement && track.parentElement.offsetWidth) || 420;
+          const threshold = cardW * 0.16;
+          if (delta < -threshold && appState.activeCardIndex < appState.cards.length - 1) {
+            goToCard(appState.activeCardIndex + 1);
+          } else if (delta > threshold && appState.activeCardIndex > 0) {
+            goToCard(appState.activeCardIndex - 1);
+          } else {
+            updateLandscapeCarouselPosition(moved);
+          }
+        };
+
+        rotator.addEventListener('touchstart', e => onStart(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+        rotator.addEventListener('touchmove', e => onMove(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+        rotator.addEventListener('touchend', onEnd);
+
+        rotator.addEventListener('mousedown', e => {
+          if (e.button === 0 && !e.target.closest('button')) onStart(e.clientX, e.clientY);
+        });
+        window.addEventListener('mousemove', e => {
+          if (dragging) onMove(e.clientX, e.clientY);
+        });
+        window.addEventListener('mouseup', () => {
+          if (dragging) onEnd();
+        });
+      }
+
+      // =================================================
+      // BUNDNAVIGATION FANESKIFT
+      // =================================================
+      function switchTab(tab) {
+        stopLiveQrTicker();
+        hideAllScreens();
+        if (tab === 'home') {
+          document.getElementById('viewHome').classList.remove('hidden');
+          setBottomNavActive('home');
+        } else {
+          document.getElementById('viewSettings').classList.remove('hidden');
+          setBottomNavActive('settings');
+        }
+      }
+
+      // =================================================
+      // QR SCANNER
+      // =================================================
+      function openQrScannerModal() {
+        document.getElementById('scannerModal').classList.remove('hidden');
+      }
+      function closeQrScannerModal() {
+        document.getElementById('scannerModal').classList.add('hidden');
+      }
+      function simulateQrScanSuccess() {
+        closeQrScannerModal();
+        openDetailsScreen();
+        showToast('Verificerings-QR klar');
+      }
+
+      // =================================================
+      // HEMMELIG REDIGERING PÅ "SLET E-WALLET"
+      // =================================================
+      let tempPhoto = '';
+
+      function updateFormPhotoPreview() {
+        const wrap = document.getElementById('formPhotoPreviewWrap');
+        if (!wrap) return;
+        if (tempPhoto && tempPhoto.trim() !== '') {
+          wrap.innerHTML = `<img src="${escapeHTML(tempPhoto)}" alt="Preview" style="width: 100%; height: 100%; object-fit: cover; object-position: top center;" />`;
+        } else {
+          wrap.innerHTML = getSilhouetteSVG();
+        }
+      }
+
+      function clearCardPhoto() {
+        tempPhoto = '';
+        updateFormPhotoPreview();
+      }
+
+      function openSecretWalletEditor() {
+        const sharedName = appState.cards[0]?.value || 'lasse';
+        const ageCard = appState.cards.find(c => c.layout === 'age');
+        const currentAge = ageCard ? ageCard.ageValue : '16+';
+
+        applyThemeAndOptionalUI();
+
+        document.getElementById('inputFullName').value = sharedName;
+        document.getElementById('inputAgeBadge').value = currentAge;
+        document.getElementById('inputCprNumber').value = appState.cpr;
+        document.getElementById('inputBirthday').value = appState.birthday;
+
+        tempPhoto = appState.cards[0]?.photo || '';
+        updateFormPhotoPreview();
+        document.getElementById('secretEditorModal').classList.remove('hidden');
+      }
+
+      function closeSecretWalletEditor() {
+        document.getElementById('secretEditorModal').classList.add('hidden');
+      }
+
+      function handleModalPhotoUpload(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          tempPhoto = e.target.result;
+          updateFormPhotoPreview();
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function saveSecretEditorForm(event) {
+        event.preventDefault();
+        const syncedName = document.getElementById('inputFullName').value.trim() || 'lasse';
+        const syncedAge = document.getElementById('inputAgeBadge').value.trim() || '16+';
+        const syncedPhoto = tempPhoto || '';
+
+        appState.cpr = document.getElementById('inputCprNumber').value.trim() || '140508-1943';
+        appState.birthday = document.getElementById('inputBirthday').value.trim() || '14.05.2008';
+
+        appState.cards = appState.cards.map(c => ({
+          ...c,
+          value: syncedName,
+          ageValue: syncedAge,
+          photo: syncedPhoto
+        }));
+
+        document.getElementById('detailsPersonName').textContent = syncedName;
+        persistState();
+        renderCarousel();
+        closeSecretWalletEditor();
+        showToast('Oplysninger opdateret');
+      }
+
+      function resetToFactoryDefaults() {
+        appState.cards = JSON.parse(JSON.stringify(DEFAULT_CARDS));
+        appState.activeCardIndex = 0;
+        appState.cpr = '140508-1943';
+        appState.birthday = '14.05.2008';
+        appState.sharePrefs = { cpr: false, name: false, birthday: false, eboksId: false };
+        appState.pin = '1234';
+        appState.faceIdEnabled = true;
+        appState.language = 'da';
+        appState.theme = 'light';
+        appState.showPassportBtn = false;
+        persistState();
+        applyThemeAndOptionalUI();
+        applyLanguage();
+        renderCarousel();
+        closeSecretWalletEditor();
+        switchTab('home');
+        showToast('e-Wallet nulstillet');
+      }
+
+      // =================================================
+      // INDSTILLINGER UNDERSKÆRME
+      // =================================================
+      function openSettingsSubpage(type) {
+        const modal = document.getElementById('settingsSubModal');
+        const title = document.getElementById('settingsSubTitle');
+        const content = document.getElementById('settingsSubContent');
+
+        if (type === 'security') {
+          title.textContent = 'Sikkerhed';
+          content.innerHTML = `
+            <div style="background: var(--bg-home-menu); border-radius: 16px; padding: 14px; display: flex; align-items: center; justify-content: space-between;">
+              <div>
+                <div style="font-size: 15px; font-weight: 600;">Face ID</div>
+                <div style="font-size: 12px; color: var(--text-secondary);">Brug Face ID ved oplåsning</div>
+              </div>
+              <label class="ios-switch">
+                <input type="checkbox" ${appState.faceIdEnabled ? 'checked' : ''} onchange="toggleFaceId(this.checked)" />
+                <span class="ios-switch-slider"></span>
+              </label>
+            </div>
+            <div style="background: var(--bg-home-menu); border-radius: 16px; padding: 14px;">
+              <div style="font-size: 15px; font-weight: 600; margin-bottom: 4px;">Skift PIN-kode</div>
+              <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 10px;">Nuværende PIN: <strong>${escapeHTML(appState.pin)}</strong></div>
+              <div style="display: flex; gap: 8px;">
+                <input type="text" id="newPinInput" maxlength="4" inputmode="numeric" placeholder="Ny 4-cifret PIN" class="form-input" style="background: var(--bg-card);" />
+                <button onclick="updatePinCode()" style="border: none; background: var(--accent-red); color: #FFF; padding: 0 18px; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer;">Gem</button>
+              </div>
+            </div>
+          `;
+        } else if (type === 'language') {
+          title.textContent = 'Sprog';
+          content.innerHTML = `
+            <div style="background: var(--bg-home-menu); border-radius: 16px; overflow: hidden;">
+              <button onclick="selectLanguage('da')" style="width: 100%; border: none; background: transparent; color: var(--text-primary); padding: 15px 16px; display: flex; justify-content: space-between; font-size: 15px; cursor: pointer; border-bottom: 1px solid var(--divider);">
+                <span>Dansk</span>
+                <span style="color: var(--accent-red); font-weight: 700;">${appState.language === 'da' ? '✓' : ''}</span>
+              </button>
+              <button onclick="selectLanguage('en')" style="width: 100%; border: none; background: transparent; color: var(--text-primary); padding: 15px 16px; display: flex; justify-content: space-between; font-size: 15px; cursor: pointer;">
+                <span>English</span>
+                <span style="color: var(--accent-red); font-weight: 700;">${appState.language === 'en' ? '✓' : ''}</span>
+              </button>
+            </div>
+          `;
+        } else if (type === 'about') {
+          title.textContent = 'Om';
+          content.innerHTML = `
+            <div style="background: var(--bg-home-menu); border-radius: 16px; padding: 16px; font-size: 14px; color: var(--text-primary); line-height: 1.5;">
+              <p style="margin: 0 0 8px;"><strong>e-Boks Digital e-Wallet</strong></p>
+              <p style="margin: 0 0 8px; color: var(--text-secondary);">Version: 1.10.22 (127)</p>
+              <p style="margin: 0; color: var(--text-secondary);">Dine digitale beviser opbevares krypteret lokalt på enheden og verificeres med dynamisk QR-kode.</p>
+            </div>
+          `;
+        } else if (type === 'activity') {
+          title.textContent = 'Aktivitet';
+          content.innerHTML = `
+            <div style="background: var(--bg-home-menu); border-radius: 16px; overflow: hidden;">
+              ${appState.activityLog.map((item, idx) => `
+                <div style="padding: 14px 16px; ${idx < appState.activityLog.length - 1 ? 'border-bottom: 1px solid var(--divider);' : ''}">
+                  <div style="font-size: 15px; font-weight: 500; color: var(--text-primary);">${escapeHTML(item.title)}</div>
+                  <div style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">${escapeHTML(item.time)}</div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        } else if (type === 'help') {
+          title.textContent = 'Hjælp';
+          content.innerHTML = `
+            <div style="background: var(--bg-home-menu); border-radius: 16px; padding: 16px; font-size: 14px; color: var(--text-secondary); line-height: 1.5;">
+              <p style="margin: 0 0 8px; color: var(--text-primary);"><strong>Sådan bruger du e-Wallet:</strong></p>
+              <p style="margin: 0 0 8px;">Swipe mellem dit E-BOKS ID og dit Aldersbevis på Hjem-skærmen eller i Vandret visning.</p>
+              <p style="margin: 0;">Tryk på <strong>Del dine oplysninger</strong> for at åbne Detaljer med din dynamiske verificerings-QR.</p>
+            </div>
+          `;
+        }
+
+        modal.classList.remove('hidden');
+      }
+
+      function closeSettingsSubpage() {
+        document.getElementById('settingsSubModal').classList.add('hidden');
+      }
+
+      function toggleFaceId(val) {
+        appState.faceIdEnabled = !!val;
+        persistState();
+        showToast(val ? 'Face ID aktiveret' : 'Face ID deaktiveret');
+      }
+
+      function updatePinCode() {
+        const val = document.getElementById('newPinInput').value.trim();
+        if (!/^\d{4}$/.test(val)) {
+          showToast('Indtast præcis 4 tal');
+          return;
+        }
+        appState.pin = val;
+        persistState();
+        closeSettingsSubpage();
+        showToast('PIN-kode opdateret');
+      }
+
+      function selectLanguage(code) {
+        appState.language = code;
+        persistState();
+        applyLanguage();
+        openSettingsSubpage('language');
+      }
+
+      function applyLanguage() {
+        const dict = TRANSLATIONS[appState.language] || TRANSLATIONS.da;
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.getAttribute('data-i18n');
+          if (dict[key]) el.textContent = dict[key];
+        });
+      }
+
+      // =================================================
+      // LÅSESKÆRM (LOG AF -> LOG IND IGEN)
+      // =================================================
+      let enteredPin = '';
+
+      function lockApp() {
+        stopLiveQrTicker();
+        enteredPin = '';
+        updatePinDots();
+        document.getElementById('pinErrorMsg').style.opacity = '0';
+        const faceBtn = document.getElementById('faceIdUnlockBtn');
+        faceBtn.style.opacity = appState.faceIdEnabled ? '1' : '0.35';
+        document.getElementById('lockScreen').classList.remove('hidden');
+      }
+
+      function enterPinDigit(digit) {
+        if (enteredPin.length >= 4) return;
+        enteredPin += digit;
+        updatePinDots();
+        if (enteredPin.length === 4) {
+          if (enteredPin === appState.pin) {
+            setTimeout(() => {
+              document.getElementById('lockScreen').classList.add('hidden');
+              enteredPin = '';
+              updatePinDots();
+            }, 130);
+          } else {
+            document.getElementById('pinErrorMsg').style.opacity = '1';
+            setTimeout(() => {
+              enteredPin = '';
+              updatePinDots();
+            }, 400);
+          }
+        }
+      }
+
+      function deletePinDigit() {
+        enteredPin = enteredPin.slice(0, -1);
+        updatePinDots();
+        document.getElementById('pinErrorMsg').style.opacity = '0';
+      }
+
+      function updatePinDots() {
+        const dots = document.getElementById('pinDots').children;
+        for (let i = 0; i < dots.length; i++) {
+          dots[i].classList.toggle('filled', i < enteredPin.length);
+        }
+      }
+
+      function unlockWithFaceID() {
+        if (!appState.faceIdEnabled) return;
+        document.getElementById('lockScreen').classList.add('hidden');
+        enteredPin = '';
+        updatePinDots();
+        showToast('Face ID godkendt');
+      }
+
+      function unlockQuickLogin() {
+        document.getElementById('lockScreen').classList.add('hidden');
+        enteredPin = '';
+        updatePinDots();
+        showToast('Logget ind');
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const toast = document.getElementById('iosToast');
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2100);
+      }
+
+      window.__getSilhouetteSVG = getSilhouetteSVG;
+      window.switchTab = switchTab;
+      window.goToCard = goToCard;
+      window.handleCardTap = handleCardTap;
+      window.handleLandscapeCardTap = handleLandscapeCardTap;
+      window.triggerPassportPhotoPicker = triggerPassportPhotoPicker;
+      window.handleDirectPhotoUpload = handleDirectPhotoUpload;
+      window.openLandscapeView = openLandscapeView;
+      window.closeLandscapeView = closeLandscapeView;
+      window.openDetailsScreen = openDetailsScreen;
+      window.closeDetailsScreen = closeDetailsScreen;
+      window.openShareSelectionScreen = openShareSelectionScreen;
+      window.closeShareSelectionScreen = closeShareSelectionScreen;
+      window.toggleShareField = toggleShareField;
+      window.handleDeleteIdAction = handleDeleteIdAction;
+      window.openQrScannerModal = openQrScannerModal;
+      window.closeQrScannerModal = closeQrScannerModal;
+      window.simulateQrScanSuccess = simulateQrScanSuccess;
+      window.openSecretWalletEditor = openSecretWalletEditor;
+      window.closeSecretWalletEditor = closeSecretWalletEditor;
+      window.handleModalPhotoUpload = handleModalPhotoUpload;
+      window.clearCardPhoto = clearCardPhoto;
+      window.saveSecretEditorForm = saveSecretEditorForm;
+      window.resetToFactoryDefaults = resetToFactoryDefaults;
+      window.openSettingsSubpage = openSettingsSubpage;
+      window.closeSettingsSubpage = closeSettingsSubpage;
+      window.toggleFaceId = toggleFaceId;
+      window.updatePinCode = updatePinCode;
+      window.selectLanguage = selectLanguage;
+      window.lockApp = lockApp;
+      window.enterPinDigit = enterPinDigit;
+      window.deletePinDigit = deletePinDigit;
+      window.unlockWithFaceID = unlockWithFaceID;
+      window.unlockQuickLogin = unlockQuickLogin;
+      window.setThemeMode = setThemeMode;
+      window.toggleShowPassportBtn = toggleShowPassportBtn;
+
+      function initApp() {
+        applyThemeAndOptionalUI();
+        applyLanguage();
+        renderCarousel();
+        initHomeSwipe();
+        initLandscapeSwipe();
+        scheduleAmbientShine();
+        setTimeout(() => {
+          triggerShineOnTrack(document.getElementById('carouselTrack'), appState.activeCardIndex);
+        }, 120);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
